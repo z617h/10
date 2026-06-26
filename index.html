@@ -1,0 +1,618 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>墨韵 Mò Yùn — 书法非遗 · 宋代美学</title>
+<style>
+/* System fonts - mobile-friendly */
+
+:root {
+  --ink:#2C2A29; --tea:#8B6A4E; --vermillion:#B33A2B; --paper:#F5F1E8;
+  --paper-dark:#EBE5D8; --paper-light:#FAF7F0; --gold:#C4A96A;
+  --text-primary:#2C2A29; --text-secondary:#6B6258; --text-muted:#9E9587;
+  --border-light:#D9D1C3; --border:#C4B9A8;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px}
+body{
+  font-family:'PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+  background:#3a3735; display:flex; justify-content:center; align-items:center;
+  min-height:100vh; padding:20px; color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+}
+
+.paper-texture{
+  background-color:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(139,106,78,.015) 2px,rgba(139,106,78,.015) 4px),
+    repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(139,106,78,.01) 3px,rgba(139,106,78,.01) 6px),
+    radial-gradient(ellipse at 20% 80%,rgba(179,58,43,.03) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(139,106,78,.04) 0%,transparent 50%);
+}
+
+.phone-wrapper{position:relative;width:420px;height:880px;flex-shrink:0}
+.phone-frame{
+  position:absolute;inset:0;
+  background:linear-gradient(165deg,#5a5552,#2a2725 40%,#1f1d1c 100%);
+  border-radius:50px;
+  box-shadow:0 0 0 3px #4a4542,0 0 0 6px #1a1817,0 0 0 7px #5a5552,0 30px 80px rgba(0,0,0,.5);
+  overflow:hidden;
+}
+.phone-screen{position:absolute;top:16px;left:16px;right:16px;bottom:16px;border-radius:36px;overflow:hidden}
+.phone-notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:130px;height:36px;background:#1a1817;border-radius:20px;z-index:200}
+.phone-side-btn{position:absolute;right:-5px;width:4px;background:#3a3735;border-radius:0 3px 3px 0}
+.phone-side-btn.top{top:180px;height:50px}.phone-side-btn.mid{top:260px;height:70px}.phone-side-btn.low{top:350px;height:30px}
+
+/* ===== PHONE HOME SCREEN (OS Level) ===== */
+.phone-home{
+  position:absolute;inset:0;z-index:50;
+  background:linear-gradient(180deg,#3a3530 0%,#2a2520 30%,#4a4035 60%,#5a4a38 100%);
+  display:flex;flex-direction:column;
+  transition:opacity .5s ease,transform .5s ease;
+}
+.phone-home.hiding{opacity:0;transform:scale(1.08);pointer-events:none}
+
+/* Status Bar */
+.status-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:50px 28px 10px;color:rgba(255,255,255,.8);font-size:13px;
+  font-weight:500;
+}
+.status-bar .time{font-weight:600}
+.status-icons{display:flex;gap:6px;align-items:center;font-size:12px}
+
+/* Wallpaper overlay */
+.home-wallpaper{
+  flex:1;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.home-wallpaper::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.04) 0%,transparent 60%),
+    radial-gradient(ellipse at 70% 80%,rgba(179,58,43,.06) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 50%,rgba(44,42,41,.3) 0%,transparent 70%);
+}
+.home-mountain{
+  position:absolute;bottom:0;left:0;right:0;height:200px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.03));
+  clip-path:polygon(0 100%,8% 75%,16% 88%,24% 55%,32% 78%,40% 50%,48% 72%,56% 40%,64% 65%,72% 48%,80% 62%,88% 42%,96% 58%,100% 50%,100% 100%);
+}
+.home-moon{
+  position:absolute;top:60px;right:80px;width:50px;height:50px;
+  border-radius:50%;background:rgba(255,255,255,.08);
+  box-shadow:0 0 40px rgba(255,255,255,.06),0 0 80px rgba(255,255,255,.03);
+}
+
+/* App Grid */
+.app-grid{
+  position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:20px 10px;padding:0 28px;width:100%;
+}
+.app-icon-item{
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  transition:transform .2s;
+}
+.app-icon-item:active{transform:scale(.88)}
+.app-icon{
+  width:56px;height:56px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-weight:700;font-size:22px;color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.app-icon.moyun{
+  background:linear-gradient(135deg,#2C2A29,#5a4a38);
+  border:1.5px solid rgba(179,58,43,.4);
+}
+.app-icon.museum{background:linear-gradient(135deg,#4a4035,#6b5b4a)}
+.app-icon.brush{background:linear-gradient(135deg,#3a3530,#4a4035)}
+.app-icon.seal{background:linear-gradient(135deg,#8B6A4E,#a08060)}
+.app-icon.gallery{background:linear-gradient(135deg,#5a4a38,#7a6a55)}
+.app-icon.settings{background:linear-gradient(135deg,#3a3530,#504030)}
+.app-icon.notes{background:linear-gradient(135deg,#403530,#554030)}
+.app-label{
+  font-size:11px;color:rgba(255,255,255,.7);letter-spacing:1px;
+  text-align:center;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Dock */
+.home-dock{
+  position:relative;z-index:1;margin-top:16px;padding:12px 28px 20px;
+  display:flex;justify-content:space-around;
+}
+.dock-bg{
+  position:absolute;inset:8px 20px 14px;border-radius:28px;
+  background:rgba(255,255,255,.06);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.05);
+}
+.dock-item{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+}
+.dock-item .app-icon{width:50px;height:50px;border-radius:12px;font-size:20px}
+
+/* Home indicator */
+.home-indicator{
+  width:120px;height:5px;background:rgba(255,255,255,.2);border-radius:3px;
+  margin:8px auto 10px;
+}
+
+/* App launch animation */
+@keyframes appZoomIn {
+  0%{transform:scale(.3);opacity:0;border-radius:40px}
+  40%{transform:scale(.3);opacity:1;border-radius:40px}
+  100%{transform:scale(1);opacity:1;border-radius:0}
+}
+
+/* ===== APP CONTAINER ===== */
+
+
+.app{width:100%;height:100%;position:relative;overflow:hidden;border-radius:36px}
+
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;transform:translateX(50px);pointer-events:none;transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1)}
+.screen.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.screen.slide-back{transform:translateX(-50px)}
+.screen::-webkit-scrollbar{width:0}
+
+@keyframes inkDrop{0%{transform:scale(0);opacity:.9}50%{transform:scale(1.6);opacity:.4}100%{transform:scale(3);opacity:0}}
+@keyframes inkBleed{0%{filter:blur(0px)}50%{filter:blur(1.5px)}100%{filter:blur(0px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sealStamp{0%{transform:scale(2.5) rotate(-15deg);opacity:0}60%{transform:scale(.9) rotate(2deg);opacity:1}80%{transform:scale(1.05) rotate(-1deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+
+.splash-screen{background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.splash-ink-container{position:relative;width:140px;height:140px}
+.splash-ink-drop{position:absolute;inset:30px;background:radial-gradient(circle,var(--ink) 0%,var(--tea) 40%,transparent 70%);border-radius:50%;animation:inkDrop 3s ease-out forwards}
+.splash-ink-ring{position:absolute;inset:0;border:2px solid var(--ink);border-radius:45% 55% 50% 50%;animation:inkDrop 3s ease-out .1s forwards}
+.splash-title-main{margin-top:40px;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:44px;font-weight:600;color:var(--ink);letter-spacing:24px;opacity:0;animation:fadeUp .8s .5s forwards}
+.splash-subtitle{margin-top:12px;font-size:13px;color:var(--tea);letter-spacing:8px;opacity:0;animation:fadeUp .8s .8s forwards}
+.splash-seal{margin-top:28px;width:40px;height:40px;border:2px solid var(--vermillion);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:14px;color:var(--vermillion);transform:rotate(-8deg);opacity:0;animation:sealStamp .6s 1.2s forwards}
+
+.onboard-wrap{height:100%;position:relative;display:flex;flex-direction:column}
+.onboard-slides{flex:1;display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform}
+.onboard-slide{min-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 36px}
+.onboard-icon-svg{width:80px;height:80px;margin-bottom:32px;opacity:.85}
+.onboard-slide h2{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:24px;font-weight:400;color:var(--ink);margin-bottom:16px;letter-spacing:4px}
+.onboard-slide p{font-size:14px;color:var(--text-secondary);text-align:center;line-height:2;max-width:260px}
+.onboard-dots{display:flex;gap:12px;justify-content:center;padding:20px 0}
+.onboard-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .4s cubic-bezier(.4,0,.2,1)}
+.onboard-dot.active{background:var(--ink);width:28px;border-radius:4px}
+.onboard-bottom{padding:0 36px 32px}
+.onboard-btn{width:100%;padding:16px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:16px;letter-spacing:6px;cursor:pointer;transition:all .3s}
+.onboard-btn:hover{background:var(--paper);color:var(--ink)}
+
+.auth-screen{background:var(--paper);padding:50px 36px}
+.auth-frame{padding:40px 28px;border:1px solid var(--border);position:relative}
+.auth-frame::before{content:'';position:absolute;top:-1px;left:20px;right:20px;height:1px;background:var(--ink)}
+.auth-frame::after{content:'';position:absolute;bottom:-1px;left:20px;right:20px;height:1px;background:var(--ink)}
+.auth-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);cursor:pointer;border:none;background:none;margin-bottom:28px;transition:color .2s}
+.auth-back:hover{color:var(--ink)}
+.auth-title{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:30px;font-weight:400;color:var(--ink);letter-spacing:8px;margin-bottom:8px}
+.auth-sub{font-size:13px;color:var(--text-secondary);margin-bottom:36px}
+.auth-form{display:flex;flex-direction:column;gap:18px}
+.auth-input{width:100%;padding:14px 0;border:none;border-bottom:1px solid var(--border);font-size:15px;background:transparent;color:var(--ink);outline:none;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;transition:border-color .3s}
+.auth-input:focus{border-bottom-color:var(--ink)}
+.auth-input::placeholder{color:var(--text-muted)}
+.auth-submit{width:100%;padding:15px;background:var(--vermillion);color:#fff;border:none;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:16px;letter-spacing:4px;cursor:pointer;margin-top:12px;transition:all .3s}
+.auth-submit:hover{background:#9E2E22}
+.auth-skip{display:block;text-align:center;margin-top:20px;font-size:12px;color:var(--text-muted);cursor:pointer;border:none;background:none;width:100%;transition:color .2s}
+.auth-skip:hover{color:var(--tea)}
+.auth-toggle{text-align:center;font-size:13px;color:var(--text-secondary);margin-top:16px}
+.auth-toggle span{color:var(--vermillion);cursor:pointer;font-weight:500}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:50px 24px 16px;position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--paper) 70%,transparent)}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:4px}
+.topbar-actions{display:flex;gap:16px}
+.topbar-btn{background:none;border:none;cursor:pointer;color:var(--text-secondary);transition:color .2s}
+.topbar-btn:hover{color:var(--ink)}
+
+.hero-banner{margin:0 20px;height:200px;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--paper-dark) 0%,#e8e0d0 50%,var(--paper) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 15% 80%,rgba(44,42,41,.15) 0%,transparent 50%),radial-gradient(ellipse at 75% 30%,rgba(139,106,78,.1) 0%,transparent 40%),radial-gradient(ellipse at 50% 60%,rgba(179,58,43,.06) 0%,transparent 50%);animation:inkBleed 8s ease-in-out infinite}
+.hero-mountain{position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(180deg,transparent,rgba(44,42,41,.08));clip-path:polygon(0 100%,5% 70%,12% 85%,20% 50%,28% 75%,35% 55%,42% 80%,50% 35%,58% 70%,65% 45%,72% 65%,80% 40%,88% 60%,95% 50%,100% 75%,100% 100%)}
+.hero-text{position:relative;z-index:1;text-align:center}
+.hero-label{font-size:11px;color:var(--tea);letter-spacing:6px;text-transform:uppercase}
+.hero-title{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:28px;font-weight:400;color:var(--ink);letter-spacing:8px;margin:8px 0}
+.hero-hint{font-size:11px;color:var(--text-muted);letter-spacing:3px}
+.hero-seal{position:absolute;top:16px;right:20px;z-index:1;width:36px;height:36px;border:1.5px solid var(--vermillion);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:11px;color:var(--vermillion);transform:rotate(8deg);opacity:.7}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 6px}
+.section-title{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:17px;font-weight:400;color:var(--ink);letter-spacing:3px;position:relative;padding-left:14px}
+.section-title::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--vermillion);border-radius:2px}
+.section-more{font-size:12px;color:var(--text-muted);cursor:pointer;border:none;background:none;letter-spacing:1px}
+.flow-scroll{display:flex;gap:10px;padding:12px 20px;overflow-x:auto;scrollbar-width:none}
+.flow-scroll::-webkit-scrollbar{display:none}
+.flow-chip{flex-shrink:0;padding:10px 22px;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:14px;letter-spacing:3px;cursor:pointer;border:1px solid var(--border);background:var(--paper-light);color:var(--text-secondary);transition:all .3s}
+.flow-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.flow-chip:not(.active):hover{border-color:var(--tea);color:var(--tea)}
+
+.scroll-card{margin:0 20px 16px;padding:20px;background:var(--paper-light);position:relative;border-top:3px solid var(--tea);border-bottom:3px solid var(--tea)}
+.scroll-card::before,.scroll-card::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--tea),transparent)}
+.scroll-card::before{top:3px}.scroll-card::after{bottom:3px}
+.scroll-card-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.scroll-roller{width:24px;height:6px;background:var(--tea);border-radius:3px}
+.scroll-label{font-size:10px;color:var(--vermillion);letter-spacing:4px;text-transform:uppercase}
+.scroll-work{display:flex;gap:16px;align-items:center}
+.scroll-work-preview{width:90px;height:110px;background:var(--paper);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:36px;color:var(--ink);font-weight:300}
+.scroll-work-info{flex:1}
+.scroll-work-info h4{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:17px;font-weight:400;color:var(--ink);letter-spacing:2px;margin-bottom:6px}
+.scroll-work-info .dynasty{font-size:12px;color:var(--tea)}
+.scroll-work-info .desc{font-size:12px;color:var(--text-secondary);line-height:1.8;margin-top:8px}
+.scroll-cta{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 16px;border:1px solid var(--ink);font-size:12px;color:var(--ink);cursor:pointer;background:transparent;letter-spacing:2px;transition:all .3s}
+.scroll-cta:hover{background:var(--ink);color:var(--paper)}
+
+.rubbing-scroll{display:flex;gap:12px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.rubbing-scroll::-webkit-scrollbar{display:none}
+.rubbing-card{flex-shrink:0;width:150px;padding:16px;background:var(--paper);border:1px solid var(--border);cursor:pointer;transition:all .25s}
+.rubbing-card:hover{border-color:var(--tea);box-shadow:2px 4px 16px rgba(44,42,41,.08)}
+.rubbing-card .rubbing-img{width:100%;height:80px;background:var(--paper-dark);display:flex;align-items:center;justify-content:center;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:28px;color:var(--ink);margin-bottom:10px}
+.rubbing-card h5{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:14px;font-weight:400;color:var(--ink);letter-spacing:1px}
+.rubbing-card .rubbing-meta{font-size:11px;color:var(--text-muted);margin-top:4px}
+
+.artist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
+.artist-card{padding:16px;background:var(--paper-light);cursor:pointer;border:1px solid var(--border);transition:all .25s}
+.artist-card:hover{border-color:var(--tea)}
+.artist-card .artist-portrait{width:50px;height:50px;border-radius:50%;background:var(--paper-dark);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--tea);margin-bottom:10px}
+.artist-card h5{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:14px;font-weight:400;color:var(--ink)}
+.artist-card .artist-title{font-size:11px;color:var(--tea);margin-top:2px}
+.artist-card .artist-tag{display:inline-block;margin-top:8px;padding:2px 10px;border:1px solid var(--vermillion);font-size:10px;color:var(--vermillion)}
+
+.timeline{padding:0 20px;position:relative}
+.timeline::before{content:'';position:absolute;left:28px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--border),var(--tea),var(--border))}
+.timeline-item{display:flex;gap:16px;padding:10px 0;position:relative}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--tea);flex-shrink:0;margin-top:4px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--paper)}
+.timeline-dot.active{background:var(--vermillion);box-shadow:0 0 0 3px var(--paper),0 0 12px rgba(179,58,43,.3)}
+.timeline-content h5{font-size:13px;font-weight:400;color:var(--ink);letter-spacing:1px}
+.timeline-content span{font-size:11px;color:var(--text-muted)}
+
+.exhibit-card{margin:0 20px 12px;padding:20px;background:var(--paper-light);border:1px solid var(--border);display:flex;gap:14px;cursor:pointer;transition:all .25s;position:relative}
+.exhibit-card::before{content:'';position:absolute;top:0;left:8px;right:8px;height:1px;background:var(--tea);opacity:.3}
+.exhibit-card:hover{border-color:var(--tea)}
+.exhibit-card .exhibit-thumb{width:70px;height:85px;background:var(--paper-dark);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:24px;color:var(--ink)}
+.exhibit-card .exhibit-info{flex:1}
+.exhibit-card h4{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:15px;font-weight:400;color:var(--ink);letter-spacing:2px}
+.exhibit-card .exhibit-meta{font-size:11px;color:var(--tea);margin:4px 0}
+.exhibit-card .exhibit-desc{font-size:12px;color:var(--text-secondary);line-height:1.6}
+.exhibit-card .exhibit-tag{display:inline-block;margin-top:6px;padding:2px 8px;font-size:10px;color:var(--vermillion);border:1px solid rgba(179,58,43,.3)}
+
+.digital-hall{margin:0 20px 16px;height:140px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--paper-dark),#e0d8c8);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.digital-hall .hall-overlay{text-align:center;position:relative;z-index:1}
+.digital-hall .hall-icon{font-size:40px;margin-bottom:8px}
+.digital-hall h4{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:16px;font-weight:400;color:var(--ink);letter-spacing:4px}
+.digital-hall span{font-size:11px;color:var(--tea);letter-spacing:2px}
+.digital-hall::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(179,58,43,.06) 0%,transparent 60%)}
+
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--paper);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding-bottom:4px;z-index:10}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--text-muted);cursor:pointer;border:none;background:none;transition:all .3s;padding:6px 10px}
+.nav-item.active{color:var(--ink)}
+.nav-item.active .nav-icon-custom{color:var(--vermillion)}
+
+.detail-hero{height:240px;background:linear-gradient(180deg,var(--paper-dark),#e0d8c8);display:flex;align-items:center;justify-content:center;position:relative;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:48px;color:var(--ink)}
+.detail-hero .hero-back{position:absolute;top:50px;left:16px;color:var(--ink);background:none;border:none;font-size:20px;cursor:pointer;padding:8px}
+.detail-meta-bar{margin:0 20px;padding:12px 0;border-bottom:1px solid var(--border);display:flex;gap:16px;font-size:11px;color:var(--tea)}
+.detail-body{padding:20px}
+.detail-body h2{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:22px;font-weight:400;color:var(--ink);letter-spacing:4px}
+.detail-body .intro{font-size:13px;color:var(--text-secondary);line-height:2;margin:16px 0}
+.detail-artist{display:flex;align-items:center;gap:12px;padding:16px;background:var(--paper-light);border:1px solid var(--border);margin-top:16px}
+.detail-artist .artist-av{width:44px;height:44px;border-radius:50%;background:var(--paper-dark);display:flex;align-items:center;justify-content:center}
+.detail-book-btn{display:block;width:calc(100% - 40px);margin:20px;padding:16px;background:var(--vermillion);color:#fff;border:none;font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:16px;letter-spacing:6px;cursor:pointer;text-align:center;transition:all .3s}
+.detail-book-btn:hover{background:#9E2E22}
+
+.booking-screen{padding:50px 20px 40px}
+.booking-screen h2{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:20px;font-weight:400;color:var(--ink);letter-spacing:4px}
+.booking-sub{font-size:12px;color:var(--tea);margin:4px 0 24px}
+.booking-section{margin-bottom:20px}
+.booking-section h4{font-size:13px;font-weight:400;color:var(--ink);margin-bottom:10px;letter-spacing:2px}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 16px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:var(--paper-light);color:var(--text-secondary);transition:all .25s}
+.pill.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ticket-list{display:flex;flex-direction:column;gap:8px}
+.ticket-row{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);background:var(--paper-light)}
+.ticket-row h5{font-size:13px;font-weight:400;color:var(--ink)}
+.ticket-row .t-price{font-size:12px;color:var(--vermillion)}
+.qty-ctrl{display:flex;align-items:center;gap:10px}
+.qty-ctrl button{width:26px;height:26px;border:1px solid var(--border);background:var(--paper);font-size:14px;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.qty-ctrl span{font-size:14px;min-width:20px;text-align:center}
+.booking-total{margin:20px 0;padding:16px;background:var(--paper-light);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.booking-total .t-label{font-size:14px;color:var(--ink)}
+.booking-total .t-amount{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:24px;color:var(--vermillion);font-weight:300}
+
+.profile-screen{padding:50px 20px 40px}
+.profile-header{display:flex;align-items:center;gap:16px;padding:20px 0;margin-bottom:24px}
+.profile-avatar-circle{width:60px;height:60px;border-radius:50%;background:var(--paper-dark);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--tea);border:2px solid var(--tea)}
+.profile-name{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:18px;font-weight:400;color:var(--ink);letter-spacing:3px}
+.profile-email{font-size:12px;color:var(--text-muted)}
+.stat-row{display:flex;margin-bottom:28px}
+.stat-item{flex:1;text-align:center}
+.stat-num{font-family:'PingFang SC','Microsoft YaHei','STSong',serif;font-size:22px;font-weight:300;color:var(--ink)}
+.stat-lbl{font-size:10px;color:var(--text-muted);margin-top:4px}
+.profile-menu{border-top:1px solid var(--border)}
+.profile-menu-item{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--ink);cursor:pointer;transition:all .2s}
+.profile-menu-item:hover{color:var(--tea)}
+.profile-menu-item.logout{color:var(--vermillion)}
+.profile-menu-item .menu-arrow{color:var(--text-muted)}
+
+/* FIX: ensure clickable app icons */
+.home-wallpaper,.home-wallpaper *,.home-mountain,.home-moon,.dock-bg{pointer-events:none!important}
+.app-icon-item,.app-icon-item *,.dock-item,.dock-item *{pointer-events:auto!important}
+
+
+/* ===== CLICK FIX: inline style overrides ===== */
+#phoneHome{pointer-events:auto!important}
+#phoneHome .home-content{pointer-events:auto!important}
+#appContainer{position:absolute;inset:0;z-index:60;display:none;background:var(--paper)}
+#appContainer.launched{display:block;pointer-events:auto}
+#launchMoyun{cursor:pointer;position:relative;z-index:999}
+</style>
+</head>
+<body>
+<div class="phone-wrapper">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-screen">
+
+      <!-- ========== PHONE HOME SCREEN ========== -->
+      <div class="phone-home" id="phoneHome">
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>5G</span>
+            <svg width="16" height="10" viewBox="0 0 16 10"><rect x="0" y="6" width="2" height="4" rx="0.5" fill="white"/><rect x="4" y="4" width="2" height="6" rx="0.5" fill="white"/><rect x="8" y="2" width="2" height="8" rx="0.5" fill="white"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="white"/></svg>
+            <span>▮▮▮</span>
+          </div>
+        </div>
+        <div class="home-wallpaper">
+          <div class="home-mountain"></div>
+          <div class="home-moon"></div>
+          <div class="app-grid">
+            <div class="app-icon-item">
+              <div class="app-icon moyun" id="launchMoyun" onclick="launchApp()" style="position:relative;z-index:10;cursor:pointer">墨</div>
+              <span class="app-label">墨韵</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon museum">博</div>
+              <span class="app-label">数字博物馆</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon brush">筆</div>
+              <span class="app-label">书法练习</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon seal">印</div>
+              <span class="app-label">印章图鉴</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon gallery">展</div>
+              <span class="app-label">线上展厅</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon notes">帖</div>
+              <span class="app-label">碑帖大全</span>
+            </div>
+            <div class="app-icon-item">
+              <div class="app-icon settings">设</div>
+              <span class="app-label">设置</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-dock">
+          <div class="dock-bg"></div>
+          <div class="dock-item">
+            <div class="app-icon moyun" style="width:44px;height:44px;border-radius:12px">墨</div>
+          </div>
+          <div class="dock-item">
+            <div class="app-icon museum" style="width:44px;height:44px;border-radius:12px">博</div>
+          </div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- ========== 墨韵 APP ========== -->
+      <div class="app-container" id="appContainer">
+        <div class="app" id="app">
+
+        <div class="screen splash-screen paper-texture active" id="splash">
+          <div class="splash-ink-container"><div class="splash-ink-drop"></div><div class="splash-ink-ring"></div></div>
+          <div class="splash-title-main">墨 韵</div>
+          <div class="splash-subtitle">MÒ YÙN · 书法非遗</div>
+          <div class="splash-seal">印</div>
+        </div>
+
+        <div class="screen paper-texture" id="onboard">
+          <div class="onboard-wrap">
+            <div class="onboard-slides" id="onboardSlides">
+              <div class="onboard-slide"><div class="onboard-icon-svg"><svg viewBox="0 0 80 80" fill="none"><path d="M40 15l5 40-5 10-5-10 5-40z" stroke="#2C2A29" stroke-width="1.5" fill="none"/><path d="M35 20l-10 5" stroke="#2C2A29" stroke-width="1"/><path d="M45 20l10 5" stroke="#2C2A29" stroke-width="1"/></svg></div><h2>笔墨之间</h2><p>千年书法艺术，不仅是汉字的书写，更是文人风骨与精神世界的深度映照</p></div>
+              <div class="onboard-slide"><div class="onboard-icon-svg"><svg viewBox="0 0 80 80" fill="none"><rect x="20" y="25" width="40" height="35" rx="4" stroke="#2C2A29" stroke-width="1.5" fill="none"/><line x1="28" y1="38" x2="52" y2="38" stroke="#2C2A29" stroke-width="1"/><line x1="28" y1="44" x2="48" y2="44" stroke="#2C2A29" stroke-width="1"/></svg></div><h2>展览雅集</h2><p>从碑帖拓本到当代墨迹，一站式发现全国书法展览，预约观展</p></div>
+              <div class="onboard-slide"><div class="onboard-icon-svg"><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="22" stroke="#2C2A29" stroke-width="1.5" fill="none"/><path d="M33 40l5 5 9-9" stroke="#2C2A29" stroke-width="1.5" fill="none"/></svg></div><h2>非遗传承</h2><p>走近书法传承人，了解技艺背后的故事、坚守与生生不息的文脉</p></div>
+            </div>
+            <div class="onboard-dots" id="onboardDots"><div class="onboard-dot active"></div><div class="onboard-dot"></div><div class="onboard-dot"></div></div>
+            <div class="onboard-bottom"><button class="onboard-btn" id="onboardBtn">开始体验</button></div>
+          </div>
+        </div>
+
+        <div class="screen auth-screen paper-texture" id="login">
+          <button class="auth-back" data-nav="onboard" data-dir="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg>返回</button>
+          <div class="auth-frame"><div class="auth-title">登 录</div><div class="auth-sub">欢迎回到墨韵</div>
+            <div class="auth-form"><input class="auth-input" type="text" placeholder="手机号 / 邮箱" id="loginPhone"><input class="auth-input" type="password" placeholder="密码" id="loginPass"><button class="auth-submit" id="loginSubmitBtn">登 录</button></div>
+            <div class="auth-toggle">还没有账号？<span data-nav="register">立即注册</span></div>
+          </div>
+          <button class="auth-skip" data-nav="home">跳过登录，先逛逛 →</button>
+        </div>
+
+        <div class="screen auth-screen paper-texture" id="register">
+          <button class="auth-back" data-nav="login" data-dir="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg>返回</button>
+          <div class="auth-frame"><div class="auth-title">注 册</div><div class="auth-sub">加入墨韵，开启书法之旅</div>
+            <div class="auth-form"><input class="auth-input" type="text" placeholder="昵称" id="regName"><input class="auth-input" type="text" placeholder="手机号" id="regPhone"><input class="auth-input" type="password" placeholder="密码（6-16位）" id="regPass"><button class="auth-submit" id="regSubmitBtn">注 册</button></div>
+            <div class="auth-toggle">已有账号？<span data-nav="login">去登录</span></div>
+          </div>
+          <button class="auth-skip" data-nav="home">跳过注册，先逛逛 →</button>
+        </div>
+
+        <div class="screen paper-texture" id="home">
+          <div class="topbar"><div class="topbar-left"><div class="topbar-logo">墨 韵</div></div><div class="topbar-actions"><button class="topbar-btn" data-nav="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div>
+          <div class="hero-banner"><div class="hero-mountain"></div><div class="hero-text"><div class="hero-label">DIGITAL EXHIBITION</div><div class="hero-title">兰亭雅集</div><div class="hero-hint">数字特展 · 沉浸体验</div></div><div class="hero-seal">鉴</div></div>
+          <div class="section-header"><div class="section-title">书法流派</div><button class="section-more">全部 ›</button></div>
+          <div class="flow-scroll"><div class="flow-chip active">楷 书</div><div class="flow-chip">行 书</div><div class="flow-chip">草 书</div><div class="flow-chip">隶 书</div><div class="flow-chip">篆 书</div><div class="flow-chip">魏 碑</div></div>
+          <div class="section-header"><div class="section-title">今日推荐</div></div>
+          <div class="scroll-card"><div class="scroll-card-top"><div class="scroll-roller"></div><div class="scroll-label">FEATURED</div></div><div class="scroll-work"><div class="scroll-work-preview">蘭</div><div class="scroll-work-info"><h4>王羲之《兰亭序》</h4><div class="dynasty">东晋 · 天下第一行书</div><div class="desc">永和九年，岁在癸丑，暮春之初，会于会稽山阴之兰亭……</div><button class="scroll-cta" data-nav="detail">品鉴墨迹 ›</button></div></div></div>
+          <div class="section-header"><div class="section-title">热门碑帖</div><button class="section-more">更多 ›</button></div>
+          <div class="rubbing-scroll"><div class="rubbing-card" data-nav="detail"><div class="rubbing-img">铭</div><h5>颜真卿·多宝塔碑</h5><div class="rubbing-meta">唐代 · 楷书典范</div></div><div class="rubbing-card" data-nav="detail"><div class="rubbing-img">序</div><h5>欧阳询·九成宫</h5><div class="rubbing-meta">唐代 · 楷书极则</div></div><div class="rubbing-card" data-nav="detail"><div class="rubbing-img">祭</div><h5>颜真卿·祭侄稿</h5><div class="rubbing-meta">唐代 · 天下第二行书</div></div></div>
+          <div class="section-header"><div class="section-title">非遗传承人</div><button class="section-more">全部 ›</button></div>
+          <div class="artist-grid"><div class="artist-card"><div class="artist-portrait">沈</div><h5>沈鸿根</h5><div class="artist-title">楷书非遗传承人</div><div class="artist-tag">国家级</div></div><div class="artist-card"><div class="artist-portrait">周</div><h5>周慧珺</h5><div class="artist-title">行书非遗传承人</div><div class="artist-tag">国家级</div></div></div>
+          <div class="section-header"><div class="section-title">书法源流</div></div>
+          <div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><h5>甲骨文 · 商代</h5><span>中国文字之始</span></div></div><div class="timeline-item"><div class="timeline-dot active"></div><div class="timeline-content"><h5>篆书 · 秦代</h5><span>书同文，小篆统一</span></div></div><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><h5>隶书 · 汉代</h5><span>蚕头燕尾，一波三折</span></div></div><div class="timeline-item"><div class="timeline-dot active"></div><div class="timeline-content"><h5>楷书 · 唐代</h5><span>楷法大成，颜筋柳骨</span></div></div></div>
+          <div class="section-header"><div class="section-title">数字展览</div><button class="section-more">全部 ›</button></div>
+          <div class="digital-hall" data-nav="detail"><div class="hall-overlay"><div class="hall-icon">🏛</div><h4>数字展厅</h4><span>360° 沉浸式观展</span></div></div>
+          <div class="exhibit-card" data-nav="detail"><div class="exhibit-thumb">稿</div><div class="exhibit-info"><h4>颜真卿《祭侄文稿》特展</h4><div class="exhibit-meta">台北故宫博物院 · 2026.06—09</div><div class="exhibit-desc">原作真迹及相关文物78件，全面呈现颜真卿书法艺术</div><div class="exhibit-tag">限时特展</div></div></div>
+          <div class="exhibit-card" data-nav="detail"><div class="exhibit-thumb">碑</div><div class="exhibit-info"><h4>碑帖拓本精品展</h4><div class="exhibit-meta">上海博物馆 · 常设展</div><div class="exhibit-desc">历代碑帖拓本精选，涵盖篆隶楷行草五体</div><div class="exhibit-tag">常设展</div></div></div>
+          <div style="height:80px"></div>
+          <div class="bottom-nav">
+            <div class="nav-item active" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="1.5"/></svg><span>首页</span></div>
+            <div class="nav-item" data-nav="detail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M9 21V9" stroke="currentColor" stroke-width="1.5"/></svg><span>展览</span></div>
+            <div class="nav-item" data-nav="booking"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>购票</span></div>
+            <div class="nav-item" data-nav="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.5"/></svg><span>我的</span></div>
+          </div>
+        </div>
+
+        <div class="screen paper-texture" id="detail">
+          <div class="detail-hero"><button class="hero-back" data-nav="home" data-dir="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2"/></svg></button>稿</div>
+          <div class="detail-meta-bar"><span>📍 台北故宫博物院</span><span>📅 2026.06.01—09.30</span><span>🎫 预约制</span></div>
+          <div class="detail-body"><h2>颜真卿《祭侄文稿》特展</h2><div class="intro">《祭侄文稿》是颜真卿追祭从侄颜季明的草稿，行书纸本，纵28.2厘米，横77.5厘米，二十三行，凡二百三十四字。被誉为「天下第二行书」，与王羲之《兰亭序》并称双璧。</div><div class="detail-artist"><div class="artist-av">👤</div><div><h5>策展人：陈明章</h5><span style="font-size:11px;color:var(--tea)">书法史研究者 · 故宫博物院研究员</span></div></div></div>
+          <button class="detail-book-btn" data-nav="booking">立即预约</button>
+          <div class="bottom-nav">
+            <div class="nav-item" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="1.5"/></svg><span>首页</span></div>
+            <div class="nav-item active" data-nav="detail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M9 21V9" stroke="currentColor" stroke-width="1.5"/></svg><span>展览</span></div>
+            <div class="nav-item" data-nav="booking"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>购票</span></div>
+            <div class="nav-item" data-nav="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.5"/></svg><span>我的</span></div>
+          </div>
+        </div>
+
+        <div class="screen booking-screen paper-texture" id="booking">
+          <button class="auth-back" data-nav="detail" data-dir="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg>返回</button>
+          <h2>预约购票</h2><div class="booking-sub">颜真卿《祭侄文稿》特展</div>
+          <div class="booking-section"><h4>选择日期</h4><div class="pill-row" id="dateRow"><div class="pill active">6月24日 周三</div><div class="pill">6月25日 周四</div><div class="pill">6月26日 周五</div><div class="pill">6月27日 周六</div></div></div>
+          <div class="booking-section"><h4>选择时段</h4><div class="pill-row" id="timeRow"><div class="pill active">09:00—11:00</div><div class="pill">11:00—13:00</div><div class="pill">13:00—15:00</div><div class="pill">15:00—17:00</div></div></div>
+          <div class="booking-section"><h4>票种</h4><div class="ticket-list"><div class="ticket-row"><div><h5>普通票</h5><div class="t-price">¥60</div></div><div class="qty-ctrl"><button class="qty-minus">−</button><span class="qty">0</span><button class="qty-plus">+</button></div></div><div class="ticket-row"><div><h5>学生票</h5><div class="t-price">¥30</div></div><div class="qty-ctrl"><button class="qty-minus">−</button><span class="qty">0</span><button class="qty-plus">+</button></div></div><div class="ticket-row"><div><h5>亲子套票</h5><div class="t-price">¥100</div></div><div class="qty-ctrl"><button class="qty-minus">−</button><span class="qty">0</span><button class="qty-plus">+</button></div></div></div></div>
+          <div class="booking-total"><span class="t-label">合计</span><span class="t-amount" id="totalPrice">¥0</span></div>
+          <button class="detail-book-btn" style="width:100%;margin:0" id="submitOrderBtn">确认预约</button>
+        </div>
+
+        <div class="screen profile-screen paper-texture" id="profile">
+          <button class="auth-back" data-nav="home" data-dir="back" style="margin-bottom:0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg>返回</button>
+          <div class="profile-header"><div class="profile-avatar-circle">墨</div><div><div class="profile-name">墨韵行者</div><div class="profile-email">moyun@example.com</div></div></div>
+          <div class="stat-row"><div class="stat-item"><div class="stat-num">12</div><div class="stat-lbl">已观展</div></div><div class="stat-item"><div class="stat-num">5</div><div class="stat-lbl">收藏碑帖</div></div><div class="stat-item"><div class="stat-num">3</div><div class="stat-lbl">待参观</div></div></div>
+          <div class="profile-menu"><div class="profile-menu-item">📋 我的订单 <span class="menu-arrow">›</span></div><div class="profile-menu-item">❤️ 我的收藏 <span class="menu-arrow">›</span></div><div class="profile-menu-item">📝 浏览历史 <span class="menu-arrow">›</span></div><div class="profile-menu-item">⚙️ 设置 <span class="menu-arrow">›</span></div><div class="profile-menu-item">💬 意见反馈 <span class="menu-arrow">›</span></div><div class="profile-menu-item logout" id="logoutBtn">退出登录</div></div>
+          <div class="bottom-nav">
+            <div class="nav-item" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="1.5"/></svg><span>首页</span></div>
+            <div class="nav-item" data-nav="detail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M9 21V9" stroke="currentColor" stroke-width="1.5"/></svg><span>展览</span></div>
+            <div class="nav-item" data-nav="booking"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>购票</span></div>
+            <div class="nav-item active" data-nav="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.5"/></svg><span>我的</span></div>
+          </div>
+        </div>
+
+        </div><!-- /app -->
+      </div><!-- /app-container -->
+
+    </div><!-- /phone-screen -->
+  </div><!-- /phone-frame -->
+  <div class="phone-side-btn top"></div><div class="phone-side-btn mid"></div><div class="phone-side-btn low"></div>
+</div>
+
+<script>
+// ===== APP LAUNCH =====
+function launchApp(){
+  document.getElementById('phoneHome').classList.add('hiding');
+  var ac = document.getElementById('appContainer');
+  ac.classList.add('launched');
+  var splash = document.getElementById('splash');
+  splash.classList.add('active');
+  currentScreen = 'splash';
+  setTimeout(function(){ showScreen('onboard'); }, 3200);
+}
+
+// ===== NAVIGATION =====
+var currentScreen='splash';
+function showScreen(id,dir){
+  var old=document.getElementById(currentScreen);
+  var neu=document.getElementById(id);
+  if(!old||!neu||id===currentScreen)return;
+  old.classList.remove('active');
+  if(dir==='back')old.classList.add('slide-back');else old.classList.remove('slide-back');
+  neu.classList.add('active');neu.classList.remove('slide-back');neu.scrollTop=0;
+  currentScreen=id;
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var navMap={home:0,detail:1,booking:2,profile:3};
+  if(navMap[id]!==undefined){var all=document.querySelectorAll('.nav-item');if(all[navMap[id]])all[navMap[id]].classList.add('active');}
+}
+
+var onboardIdx=0;
+var onboardSlides=document.getElementById('onboardSlides');
+var onboardDots=document.querySelectorAll('#onboardDots .onboard-dot');
+var onboardBtn=document.getElementById('onboardBtn');
+var touchStartX=0;
+onboardSlides.addEventListener('touchstart',function(e){touchStartX=e.touches[0].clientX;});
+onboardSlides.addEventListener('touchend',function(e){
+  var diff=touchStartX-e.changedTouches[0].clientX;
+  if(Math.abs(diff)>40){if(diff>0&&onboardIdx<2)onboardIdx++;else if(diff<0&&onboardIdx>0)onboardIdx--;updateOnboard();}
+});
+function updateOnboard(){
+  onboardSlides.style.transform='translateX(-'+onboardIdx*100+'%)';
+  onboardDots.forEach(function(d,i){d.classList.toggle('active',i===onboardIdx);});
+  onboardBtn.textContent=onboardIdx===2?'开始体验':'下一步 →';
+}
+onboardBtn.addEventListener('click',function(){if(onboardIdx<2){onboardIdx++;updateOnboard();}else showScreen('login');});
+
+document.querySelectorAll('.flow-chip').forEach(function(c){c.addEventListener('click',function(){document.querySelectorAll('.flow-chip').forEach(function(x){x.classList.remove('active');});c.classList.add('active');});});
+
+document.querySelectorAll('[data-nav]').forEach(function(el){
+  el.addEventListener('click',function(e){
+    if(this.closest('.flow-chip'))return;
+    var id=this.getAttribute('data-nav');
+    var dir=this.getAttribute('data-dir')||null;
+    if(id)showScreen(id,dir);
+  });
+});
+
+document.getElementById('loginSubmitBtn').addEventListener('click',function(){
+  var p=document.getElementById('loginPhone').value.trim();
+  var w=document.getElementById('loginPass').value.trim();
+  if(!p||!w){alert('请填写完整信息');return;}
+  showScreen('home');
+});
+document.getElementById('regSubmitBtn').addEventListener('click',function(){
+  var n=document.getElementById('regName').value.trim();
+  var p=document.getElementById('regPhone').value.trim();
+  var w=document.getElementById('regPass').value.trim();
+  if(!n||!p||!w){alert('请填写完整信息');return;}
+  showScreen('home');
+});
+document.getElementById('logoutBtn').addEventListener('click',function(){showScreen('login');});
+
+document.querySelectorAll('#dateRow .pill').forEach(function(d){d.addEventListener('click',function(){document.querySelectorAll('#dateRow .pill').forEach(function(x){x.classList.remove('active');});d.classList.add('active');});});
+document.querySelectorAll('#timeRow .pill').forEach(function(d){d.addEventListener('click',function(){document.querySelectorAll('#timeRow .pill').forEach(function(x){x.classList.remove('active');});d.classList.add('active');});});
+
+document.querySelectorAll('.qty-minus').forEach(function(b){b.addEventListener('click',function(){var s=b.parentElement.querySelector('.qty');var v=parseInt(s.textContent)-1;if(v<0)v=0;s.textContent=v;calcTotal();});});
+document.querySelectorAll('.qty-plus').forEach(function(b){b.addEventListener('click',function(){var s=b.parentElement.querySelector('.qty');var v=parseInt(s.textContent)+1;if(v>9)v=9;s.textContent=v;calcTotal();});});
+
+function calcTotal(){
+  var items=document.querySelectorAll('.ticket-row');
+  var total=0;
+  items.forEach(function(item){
+    var p=parseInt(item.querySelector('.t-price').textContent.replace('¥',''));
+    var q=parseInt(item.querySelector('.qty').textContent);
+    total+=p*q;
+  });
+  document.getElementById('totalPrice').textContent='¥'+total;
+}
+
+document.getElementById('submitOrderBtn').addEventListener('click',function(){
+  var total=document.getElementById('totalPrice').textContent;
+  if(total==='¥0'){alert('请至少选择一张票');return;}
+  var dateText=document.querySelector('#dateRow .pill.active').textContent;
+  var timeText=document.querySelector('#timeRow .pill.active').textContent;
+  alert('预约成功！\n展览：颜真卿《祭侄文稿》特展\n日期：'+dateText+'\n时段：'+timeText+'\n金额：'+total);
+  showScreen('home');
+});
+</script>
+</body>
+</html>
